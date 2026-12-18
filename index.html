@@ -229,6 +229,7 @@ footer{margin:40px 0 0;padding:22px 0 34px;border-top:1px solid var(--line);colo
     if (first && K) { $('closed').hidden = true; $('checking').hidden = false; }
     fetch(ENDPOINT + '?state=1' + (K ? '&k=' + encodeURIComponent(K) : '')).then(function(r){ return r.json(); }).then(function(s){
       if (first) gate(s && s.may === true);
+      else if (s && s.may === true && !$('closed').hidden) gate(true);   // the scheduled opening arrived while this page was already showing
       if (s && s.spots) { SPOTS = s.spots; drawWeeks(); }
     }).catch(function(){ if (first) gate(false); });
   }
@@ -380,6 +381,8 @@ footer{margin:40px 0 0;padding:22px 0 34px;border-top:1px solid var(--line);colo
   });
 
   addCamper(); drawWeeks(); loadSpots(true);
+  // Closed with a private link: look again every minute, so a page left open opens by itself when the scheduled time arrives.
+  if (K) { var tries = 0, tm = setInterval(function(){ if (!$('open').hidden || ++tries > 120) { clearInterval(tm); return; } if (!$('checking').hidden) return; loadSpots(false); }, 60000); }
 })();
 </script>
 </body>
